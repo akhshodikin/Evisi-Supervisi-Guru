@@ -289,6 +289,7 @@ export default function App() {
   // Save Settings & Sync Managed School Profile
   const handleSaveSettings = (newSettings: SchoolSettings) => {
     setSettings(newSettings);
+    setAdminAudits(prev => syncTeacherAudits(teachers, prev, newSettings));
     setManagedSchools(prev => {
       const updated = prev.map(s => {
         if (s.id === currentSchoolId) {

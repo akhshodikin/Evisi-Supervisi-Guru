@@ -217,6 +217,8 @@ export const syncTeacherAudits = (
         teacherName: teacher.name,
         nip: teacher.nip || existing.nip,
         classSubject: teacher.classSubject || existing.classSubject,
+        semester: settings.semester || existing.semester,
+        schoolYear: settings.schoolYear || existing.schoolYear,
         items: updatedItems,
         totalScore,
         maxScore,

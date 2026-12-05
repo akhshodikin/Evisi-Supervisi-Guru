@@ -44,6 +44,8 @@ export const AdminDocAuditModal: React.FC<AdminDocAuditModalProps> = ({
   const [tindakLanjut, setTindakLanjut] = useState(audit.tindakLanjut || '');
   const [auditor, setAuditor] = useState(audit.auditor || settings.principalName);
   const [auditDate, setAuditDate] = useState(audit.auditDate || new Date().toISOString().split('T')[0]);
+  const [semester, setSemester] = useState<'Ganjil' | 'Genap'>(settings.semester || audit.semester);
+  const [schoolYear, setSchoolYear] = useState<string>(settings.schoolYear || audit.schoolYear);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('Semua');
 
   // Compute live score
@@ -107,6 +109,8 @@ export const AdminDocAuditModal: React.FC<AdminDocAuditModalProps> = ({
       tindakLanjut,
       auditor,
       auditDate,
+      semester,
+      schoolYear,
       isVerified: true
     };
     onSave(updated);
@@ -234,8 +238,24 @@ export const AdminDocAuditModal: React.FC<AdminDocAuditModalProps> = ({
             </div>
             <div>
               <label className="block font-semibold text-slate-600 mb-1">Semester &amp; Tahun Ajaran</label>
-              <div className="p-2 border border-slate-300 rounded-lg bg-slate-100 text-slate-700 font-medium truncate">
-                {audit.semester} • {audit.schoolYear}
+              <div className="flex items-center space-x-1.5">
+                <select
+                  disabled={!canEdit}
+                  value={semester}
+                  onChange={(e) => setSemester(e.target.value as 'Ganjil' | 'Genap')}
+                  className="p-2 border border-slate-300 rounded-lg bg-white text-slate-800 font-medium disabled:bg-slate-100 disabled:text-slate-600"
+                >
+                  <option value="Ganjil">Ganjil</option>
+                  <option value="Genap">Genap</option>
+                </select>
+                <input
+                  type="text"
+                  disabled={!canEdit}
+                  value={schoolYear}
+                  onChange={(e) => setSchoolYear(e.target.value)}
+                  placeholder="2025/2026"
+                  className="w-full p-2 border border-slate-300 rounded-lg bg-white text-slate-800 font-medium disabled:bg-slate-100 disabled:text-slate-600"
+                />
               </div>
             </div>
           </div>
