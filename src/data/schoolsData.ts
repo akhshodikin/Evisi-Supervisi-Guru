@@ -60,73 +60,93 @@ export const SCHOOL_2_SETTINGS: SchoolSettings = {
 export const SCHOOL_2_TEACHERS: Teacher[] = [
   {
     id: 'T2-01',
-    name: 'Agus Santoso, S.Pd',
-    nip: '198904122016031002',
+    name: 'Anggun Puspita Sari',
+    nip: '199510052024212051',
     type: 'Guru Kelas',
     classSubject: 'Kelas 1',
     status: 'Aktif',
-    phone: '0812-4567-8901',
-    email: 'agus.santoso@guru.sd.belajar.id'
+    phone: '081357564919',
+    email: 'anggunpuspita257@gmail.com'
   },
   {
     id: 'T2-02',
-    name: 'Nurul Hidayati, S.Pd.SD',
-    nip: '199307252019032004',
+    name: 'Anisa Sulviana',
+    nip: '199110142019032004',
     type: 'Guru Kelas',
     classSubject: 'Kelas 2',
     status: 'Aktif',
-    phone: '0856-7890-1234',
-    email: 'nurul.hidayati@guru.sd.belajar.id'
+    phone: '082232502626',
+    email: 'anfian4@gmail.com'
   },
   {
     id: 'T2-03',
-    name: 'Drs. Slamet Riyadi',
-    nip: '196805101994031008',
+    name: 'Ipung Kus Artini',
+    nip: '197503292006042018',
     type: 'Guru Kelas',
     classSubject: 'Kelas 3',
     status: 'Aktif',
-    phone: '0813-1122-3344',
-    email: 'slamet.riyadi@guru.sd.belajar.id'
+    phone: '085257562336',
+    email: 'ipungartini222@gmail.com'
   },
   {
     id: 'T2-04',
-    name: 'Tri Wahyuni, S.Pd',
-    nip: '199102142017082001',
+    name: 'Mochamad Rudi Restiawan',
+    nip: '198209132008011009',
     type: 'Guru Kelas',
     classSubject: 'Kelas 4',
     status: 'Aktif',
-    phone: '0822-3344-5566',
-    email: 'tri.wahyuni@guru.sd.belajar.id'
+    phone: '081555943660',
+    email: 'duniaawan090@gmail.com'
   },
   {
     id: 'T2-05',
-    name: 'Hendra Saputra, S.Pd',
-    nip: '199403212020121006',
+    name: 'Robertus Dedi Murjito',
+    nip: '198410312009021002',
     type: 'Guru Kelas',
-    classSubject: 'Kelas 5',
+    classSubject: 'Kelas 5 (Bendahara BOS/BOP)',
     status: 'Aktif',
-    phone: '0812-9988-7766',
-    email: 'hendra.saputra@guru.sd.belajar.id'
+    phone: '085815565593',
+    email: 'dedimurjito123@gmail.com'
   },
   {
     id: 'T2-06',
-    name: 'Budi Setiawan, S.Pd.I',
-    nip: '198711032011011003',
-    type: 'Guru Mata Pelajaran',
-    classSubject: 'Pendidikan Agama Islam',
+    name: 'Rohandi Surya Lesmana',
+    nip: '198310082009031005',
+    type: 'Guru Kelas',
+    classSubject: 'Kelas 6',
     status: 'Aktif',
-    phone: '0857-4433-2211',
-    email: 'budi.setiawan@guru.sd.belajar.id'
+    phone: '085234151598',
+    email: 'rohandisurya33@gmail.com'
   },
   {
     id: 'T2-07',
-    name: 'Fitri Handayani, S.Pd',
-    nip: '199608192022032005',
+    name: 'Rusmini',
+    nip: '198609102024212030',
     type: 'Guru Mata Pelajaran',
-    classSubject: 'PJOK',
+    classSubject: 'Pendidikan Agama Hindu',
     status: 'Aktif',
-    phone: '0895-6677-8899',
-    email: 'fitri.handayani@guru.sd.belajar.id'
+    phone: '081334578415',
+    email: 'rusminiayu81@gmail.com'
+  },
+  {
+    id: 'T2-08',
+    name: 'Tri Murni',
+    nip: '198901192024212028',
+    type: 'Guru Mata Pelajaran',
+    classSubject: 'PJOK / Muatan Lokal',
+    status: 'Aktif',
+    phone: '085881209046',
+    email: 'trimurni304@gmail.com'
+  },
+  {
+    id: 'T2-09',
+    name: 'Yayuk Sulistiani',
+    nip: '197910252024212008',
+    type: 'Guru Mata Pelajaran',
+    classSubject: 'Pendidikan Agama Islam',
+    status: 'Aktif',
+    phone: '082235069607',
+    email: 'yayuksulistiani79@gmail.com'
   }
 ];
 
@@ -134,8 +154,8 @@ export const SCHOOL_2_OBSERVATIONS: ObservationData[] = [
   {
     id: 'OBS-K2-001',
     teacherId: 'T2-01',
-    teacherName: 'Agus Santoso, S.Pd',
-    nip: '198904122016031002',
+    teacherName: 'Anggun Puspita Sari',
+    nip: '199510052024212051',
     subject: 'Bahasa Indonesia (Membaca Permulaan)',
     classTarget: 'Kelas 1',
     date: '2026-10-05',
@@ -193,9 +213,9 @@ export const SCHOOL_2_OBSERVATIONS: ObservationData[] = [
         focus: 'Penyediaan 10 Buku Cerita Bergambar Berjenjang',
         target: '2026-10-30',
         status: 'Selesai',
-        pic: 'Agus Santoso, S.Pd',
+        pic: 'Anggun Puspita Sari',
         obsId: 'OBS-K2-001',
-        teacherName: 'Agus Santoso, S.Pd'
+        teacherName: 'Anggun Puspita Sari'
       }
     ],
     modulAjar: {
@@ -204,15 +224,15 @@ export const SCHOOL_2_OBSERVATIONS: ObservationData[] = [
       size: 1540000,
       mimeType: 'application/pdf',
       uploadDate: '5 Oktober 2026',
-      uploadedBy: 'Agus Santoso, S.Pd',
+      uploadedBy: 'Anggun Puspita Sari',
       notes: 'Modul ajar kurikulum merdeka membaca permulaan kelas 1'
     }
   },
   {
     id: 'OBS-K2-002',
     teacherId: 'T2-02',
-    teacherName: 'Nurul Hidayati, S.Pd.SD',
-    nip: '199307252019032004',
+    teacherName: 'Anisa Sulviana',
+    nip: '199110142019032004',
     subject: 'Matematika (Pengukuran Panjang Kontekstual)',
     classTarget: 'Kelas 2',
     date: '2026-10-08',
@@ -261,15 +281,15 @@ export const SCHOOL_2_OBSERVATIONS: ObservationData[] = [
       refleksiGuru: 'Siswa sangat bersemangat mengukur meja dan pintu kelas. Miskonsepsi titik 0 berhasil diluruskan.',
       options: 'Menambahkan permainan tebak panjang (estimasi) pada modul pekan depan.',
       will: 'Melaksanakan tindak lanjut pada asesmen sumatif lingkup materi pengukuran.',
-      feedbackKs: 'Bagus sekali Bu Nurul. Pembelajaran konkret matematika membuat konsep abstrak menjadi mudah dipahami.'
+      feedbackKs: 'Bagus sekali Bu Anisa. Pembelajaran konkret matematika membuat konsep abstrak menjadi mudah dipahami.'
     },
     followups: []
   },
   {
     id: 'OBS-K2-003',
     teacherId: 'T2-04',
-    teacherName: 'Tri Wahyuni, S.Pd',
-    nip: '199102142017082001',
+    teacherName: 'Mochamad Rudi Restiawan',
+    nip: '198209132008011009',
     subject: 'IPAS (Bagian Tubuh Tumbuhan & Fungsinya)',
     classTarget: 'Kelas 4',
     date: '2026-10-14',
@@ -306,9 +326,9 @@ export const SCHOOL_2_OBSERVATIONS: ObservationData[] = [
   },
   {
     id: 'OBS-K2-004',
-    teacherId: 'T2-06',
-    teacherName: 'Budi Setiawan, S.Pd.I',
-    nip: '198711032011011003',
+    teacherId: 'T2-09',
+    teacherName: 'Yayuk Sulistiani',
+    nip: '197910252024212008',
     subject: 'Pendidikan Agama Islam (Kisah Keteladanan Nabi)',
     classTarget: 'Kelas 5',
     date: '2026-10-10',
@@ -436,10 +456,19 @@ export function loadSchoolData(schoolId: string): SchoolBundleData {
     teachers = schoolId === 'kandangan-2' ? [...SCHOOL_2_TEACHERS] : [...INITIAL_TEACHERS];
   }
 
-  // Auto-migrate legacy mock data for School 1 to official real teachers
-  const hasLegacyMock = teachers.some(t => t.name.includes('Siti Rahma') || t.name.includes('Bambang Wijaya'));
-  if (hasLegacyMock && (schoolId === 'kandangan-1' || schoolId === 'sch-kandangan-1')) {
+  // Auto-migrate legacy mock data for School 1 and School 2 to official real teachers
+  const hasLegacySchool1Mock =
+    (schoolId === 'kandangan-1' || schoolId === 'sch-kandangan-1') &&
+    teachers.some(t => t.name.includes('Siti Rahma') || t.name.includes('Bambang Wijaya'));
+  const hasLegacySchool2Mock =
+    schoolId === 'kandangan-2' &&
+    teachers.some(t => t.name.includes('Agus Santoso') || t.name.includes('Nurul Hidayati'));
+  const hasLegacyMock = hasLegacySchool1Mock || hasLegacySchool2Mock;
+
+  if (hasLegacySchool1Mock) {
     teachers = [...INITIAL_TEACHERS];
+  } else if (hasLegacySchool2Mock) {
+    teachers = [...SCHOOL_2_TEACHERS];
   }
 
   // 3. Observations
@@ -473,10 +502,10 @@ export function loadSchoolData(schoolId: string): SchoolBundleData {
 
   // Persist migrated state if legacy data or school name was refreshed
   if ((hasLegacyMock || migratedSchool2Name) && hasStorage) {
-    if (migratedSchool2Name) {
+    if (migratedSchool2Name && !hasLegacyMock) {
       localStorage.setItem(`${prefix}_SETTINGS`, JSON.stringify(settings));
     }
-    if (hasLegacyMock && (schoolId === 'kandangan-1' || schoolId === 'sch-kandangan-1')) {
+    if (hasLegacyMock) {
       saveSchoolData(schoolId, { settings, teachers, observations, adminAudits });
     }
   }

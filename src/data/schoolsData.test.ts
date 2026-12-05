@@ -101,15 +101,16 @@ describe('Multi-School Management & Isolation', () => {
     expect(school2.settings.principalName).toBe('AKHMAD SHODIKIN, M.Pd');
     expect(school2.settings.principalTitle).toBe('Plt. Kepala Sekolah SDN Sedaeng I Tosari');
 
-    // 2. Teachers Synchronization (7 teachers in School 2 vs 6 in School 1)
-    expect(school2.teachers.length).toBe(7);
+    // 2. Teachers Synchronization (9 teachers in School 2 vs 6 in School 1)
+    expect(school2.teachers.length).toBe(9);
     const teacherNames = school2.teachers.map(t => t.name);
-    expect(teacherNames).toContain('Agus Santoso, S.Pd');
-    expect(teacherNames).toContain('Nurul Hidayati, S.Pd.SD');
+    expect(teacherNames).toContain('Anggun Puspita Sari');
+    expect(teacherNames).toContain('Anisa Sulviana');
+    expect(teacherNames).toContain('Yayuk Sulistiani');
     expect(teacherNames).not.toContain('Ireliya Austina Prahesti');
 
     // 3. Admin Audits Synchronization (every teacher has an audit matching school 2)
-    expect(school2.adminAudits.length).toBe(7);
+    expect(school2.adminAudits.length).toBe(9);
     for (const audit of school2.adminAudits) {
       expect(teacherNames).toContain(audit.teacherName);
       expect(audit.items.length).toBe(14);
