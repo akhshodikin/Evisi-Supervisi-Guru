@@ -100,5 +100,24 @@ describe('authService', () => {
       expect(loggedIn).not.toBeNull();
       expect(loggedIn?.username).toBe('kepsek_tosari');
     });
+
+    it('should authenticate Guru across managed schools using NIP as username and password', () => {
+      // School 1 teacher (SDN Kandangan I)
+      const guru1 = authenticateWithCredentials('199906092024212038', '199906092024212038', INITIAL_SETTINGS);
+      expect(guru1).not.toBeNull();
+      expect(guru1?.role).toBe('guru');
+      expect(guru1?.name).toBe('Ireliya Austina Prahesti');
+      expect(guru1?.schoolId).toBe('kandangan-1');
+
+      // School 2 teacher (SDN Sedaeng I Tosari)
+      const guru2 = authenticateWithCredentials('199510052024212051', '199510052024212051', INITIAL_SETTINGS);
+      expect(guru2).not.toBeNull();
+      expect(guru2?.role).toBe('guru');
+      expect(guru2?.name).toBe('Anggun Puspita Sari');
+      expect(guru2?.schoolId).toBe('kandangan-2');
+
+      // Wrong password for NIP should fail
+      expect(authenticateWithCredentials('199510052024212051', 'salah', INITIAL_SETTINGS)).toBeNull();
+    });
   });
 });

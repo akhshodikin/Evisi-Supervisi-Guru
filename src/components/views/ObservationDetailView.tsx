@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ObservationData, FollowUpItem, TeacherAdminAudit, SchoolSettings, AdminDocStatus } from '../../types';
+import { ObservationData, FollowUpItem, TeacherAdminAudit, SchoolSettings, AdminDocStatus, UserRole } from '../../types';
 import { EVALUATION_RUBRIC, RUBRIC_SCORE_LABELS } from '../../data/rubrics';
 import { 
   DEEP_LEARNING_DIMENSIONS, 
@@ -37,7 +37,8 @@ import {
   Check,
   X,
   FileText,
-  Printer
+  Printer,
+  Lock
 } from 'lucide-react';
 import { DeepLearningReferenceModal } from '../modals/DeepLearningReferenceModal';
 import { AdminDocAuditModal } from '../modals/AdminDocAuditModal';
@@ -45,6 +46,7 @@ import { AdminDocAuditModal } from '../modals/AdminDocAuditModal';
 interface ObservationDetailViewProps {
   observation: ObservationData;
   settings?: SchoolSettings;
+  currentRole?: UserRole;
   adminAudits?: TeacherAdminAudit[];
   onUpdateAdminAudit?: (updated: TeacherAdminAudit) => void;
   isDriveConnected: boolean;
@@ -61,6 +63,7 @@ interface ObservationDetailViewProps {
 export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
   observation,
   settings = INITIAL_SETTINGS,
+  currentRole = 'kepala_sekolah',
   adminAudits = [],
   onUpdateAdminAudit,
   isDriveConnected,
@@ -77,6 +80,11 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
   const [isDlRefModalOpen, setIsDlRefModalOpen] = useState(false);
   const [isAdminAuditModalOpen, setIsAdminAuditModalOpen] = useState(false);
 
+  const isObserverOrAdmin =
+    currentRole === 'kepala_sekolah' ||
+    currentRole === 'pengawas' ||
+    currentRole === 'admin';
+
   // Administrative Document Audit state & sync
   const currentAudit = findAuditForTeacher(observation, adminAudits);
   const auditPercentage = currentAudit ? currentAudit.percentage : 0;
@@ -86,6 +94,10 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
   const tidakAdaCount = currentAudit ? currentAudit.items.filter(i => i.status === 'tidak_ada').length : 0;
 
   const handleQuickStatusChange = (itemId: string, newStatus: AdminDocStatus) => {
+    if (!isObserverOrAdmin) {
+      onShowToast('Verifikasi status dokumen hanya dapat dilakukan oleh Kepala Sekolah / Observer.', 'info');
+      return;
+    }
     if (!currentAudit || !onUpdateAdminAudit) return;
     const newItems = currentAudit.items.map(item => {
       if (item.id === itemId) {
@@ -222,10 +234,12 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
   else if (calculatedPercentage >= 70) calculatedCategory = 'Cukup';
 
   const handleScoreChange = (id: string, value: number) => {
+    if (!isObserverOrAdmin) return;
     setScores(prev => ({ ...prev, [id]: value }));
   };
 
   const handleSetAllGrowScore = (val: number) => {
+    if (!isObserverOrAdmin) return;
     setScores(prev => {
       const updated = { ...prev };
       EVALUATION_RUBRIC.forEach(cat => {
@@ -238,10 +252,12 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
   };
 
   const handleEvidenceChange = (id: string, text: string) => {
+    if (!isObserverOrAdmin) return;
     setEvidence(prev => ({ ...prev, [id]: text }));
   };
 
   const addTimelineItem = () => {
+    if (!isObserverOrAdmin) return;
     setTimelineNotes(prev => [
       ...prev,
       { id: 'TL-' + Date.now(), time: '08:00', event: '' }
@@ -249,10 +265,12 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
   };
 
   const removeTimelineItem = (id: string) => {
+    if (!isObserverOrAdmin) return;
     setTimelineNotes(prev => prev.filter(t => t.id !== id));
   };
 
   const updateTimelineItem = (id: string, field: 'time' | 'event', val: string) => {
+    if (!isObserverOrAdmin) return;
     setTimelineNotes(prev =>
       prev.map(t => (t.id === id ? { ...t, [field]: val } : t))
     );
@@ -281,6 +299,10 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
   // Save Pelaksanaan Observasi
   const handleSavePelaksanaan = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isObserverOrAdmin) {
+      onShowToast('Nilai dan catatan observasi hanya dapat diisi oleh Kepala Sekolah / Observer.', 'error');
+      return;
+    }
     const finalScore = rubricViewMode === 'deep-learning' ? dlStats.overall.percentage : calculatedPercentage;
     const finalCategory = rubricViewMode === 'deep-learning' ? dlStats.overall.category : calculatedCategory;
 
@@ -316,7 +338,7 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
         refleksiGuru: pascaRefleksi,
         options: pascaOptions,
         will: pascaWill,
-        feedbackKs: pascaFeedback
+        feedbackKs: isObserverOrAdmin ? pascaFeedback : (observation.pasca?.feedbackKs || '')
       },
       status: 'Selesai'
     };
@@ -620,6 +642,7 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
               <ModulAjarUploader
                 modulAjar={observation.modulAjar}
                 teacherName={observation.teacherName}
+                schoolName={settings.schoolName}
                 subject={observation.subject}
                 classTarget={observation.classTarget}
                 isDriveConnected={isDriveConnected}
@@ -889,7 +912,20 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
             </div>
           </div>
 
+          {!isObserverOrAdmin && (
+            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start space-x-2.5 text-xs text-amber-900">
+              <Lock className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">Mode Guru (Hanya Baca Penilaian)</p>
+                <p className="text-[11px] text-amber-800">
+                  Pengisian nilai rubrik, bukti observasi, linimasa, kekuatan, dan rekomendasi hanya dapat diisi oleh Kepala Sekolah / Observer.
+                </p>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={handleSavePelaksanaan} className="space-y-6 text-xs">
+            <fieldset disabled={!isObserverOrAdmin} className="space-y-6 disabled:opacity-90">
             {/* VIEW MODE 1: PEMBELAJARAN MENDALAM (DEEP LEARNING) */}
             {rubricViewMode === 'deep-learning' ? (
               <div className="space-y-5">
@@ -1408,14 +1444,17 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
                 Nilai Tersimpan: {rubricViewMode === 'deep-learning' ? `${dlStats.overall.percentage}% (${dlStats.overall.category})` : `${calculatedPercentage}% (${calculatedCategory})`}
               </span>
 
-              <button
-                type="submit"
-                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-xs transition flex items-center space-x-1.5 cursor-pointer"
-              >
-                <Calculator className="w-4 h-4" />
-                <span>Simpan Hasil Observasi &amp; Lanjut Pasca</span>
-              </button>
+              {isObserverOrAdmin && (
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-xs transition flex items-center space-x-1.5 cursor-pointer"
+                >
+                  <Calculator className="w-4 h-4" />
+                  <span>Simpan Hasil Observasi &amp; Lanjut Pasca</span>
+                </button>
+              )}
             </div>
+            </fieldset>
           </form>
         </div>
       )}
@@ -1493,9 +1532,17 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
             </div>
 
             <div className="p-3.5 bg-emerald-50/70 rounded-xl border border-emerald-200 space-y-2.5">
-              <h5 className="font-bold text-emerald-950 flex items-center">
-                <CheckCircle2 className="w-4 h-4 mr-1.5 text-emerald-600" />
-                <span>Umpan Balik Positif &amp; Apresiasi Kepala Sekolah / Observer</span>
+              <h5 className="font-bold text-emerald-950 flex items-center justify-between gap-2">
+                <span className="flex items-center">
+                  <CheckCircle2 className="w-4 h-4 mr-1.5 text-emerald-600" />
+                  <span>Umpan Balik Positif &amp; Apresiasi Kepala Sekolah / Observer</span>
+                </span>
+                {!isObserverOrAdmin && (
+                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                    <Lock className="w-3 h-3" />
+                    <span>Hanya Kepala Sekolah / Observer</span>
+                  </span>
+                )}
               </h5>
               <div>
                 <label className="block font-medium text-slate-700 mb-1">
@@ -1503,10 +1550,11 @@ export const ObservationDetailView: React.FC<ObservationDetailViewProps> = ({
                 </label>
                 <textarea
                   rows={3}
+                  disabled={!isObserverOrAdmin}
                   value={pascaFeedback}
                   onChange={(e) => setPascaFeedback(e.target.value)}
                   placeholder="Sangat mengapresiasi keaktifan kelas. Sekolah siap memfasilitasi kebutuhan modul ajar di perpustakaan..."
-                  className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white"
+                  className="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white disabled:bg-slate-100 disabled:text-slate-600"
                 />
               </div>
             </div>

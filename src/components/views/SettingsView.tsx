@@ -24,6 +24,11 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { CredentialSettingsCard } from '../CredentialSettingsCard';
+import {
+  CENTRAL_DRIVE_APPS_SCRIPT_TEMPLATE,
+  getDriveAppsScriptUrl,
+  setDriveAppsScriptUrl
+} from '../../services/googleDriveService';
 
 interface SettingsViewProps {
   settings: SchoolSettings;
@@ -57,10 +62,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onSwitchSchool
 }) => {
   const [formData, setFormData] = useState<SchoolSettings>({ ...settings });
+  const [appsScriptUrl, setAppsScriptUrl] = useState<string>(() => settings.driveAppsScriptUrl || getDriveAppsScriptUrl());
+  const [showAppsScriptGuide, setShowAppsScriptGuide] = useState(false);
 
   // Keep form data synchronized when active school switches
   useEffect(() => {
     setFormData({ ...settings });
+    if (settings.driveAppsScriptUrl !== undefined) {
+      setAppsScriptUrl(settings.driveAppsScriptUrl);
+      setDriveAppsScriptUrl(settings.driveAppsScriptUrl);
+    }
   }, [settings]);
 
   const handleChange = (field: keyof SchoolSettings, value: any) => {
@@ -610,6 +621,97 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Pengaturan Akun Login (Username & Password) */}
       <CredentialSettingsCard onShowToast={onShowToast} />
+
+      {/* Google Drive Terpusat Sekolah (Apps Script Web App - Opsi B) */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h4 className="font-bold text-sm text-slate-900 flex items-center space-x-2">
+              <UploadCloud className="w-4 h-4 text-sky-600" />
+              <span>Google Drive Terpusat Sekolah (Apps Script)</span>
+            </h4>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Seluruh dokumen PDF yang diunggah Guru akan otomatis masuk ke 1 folder Google Drive Sekolah (`Database_Supervisi_eVisi`).
+            </p>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+              appsScriptUrl.trim()
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 text-amber-700 border-amber-200'
+            }`}
+          >
+            {appsScriptUrl.trim() ? 'Terhubung Terpusat' : 'Belum Dikonfigurasi'}
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-xs font-bold text-slate-700">
+            URL Web App Google Apps Script
+          </label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="url"
+              value={appsScriptUrl}
+              onChange={(e) => setAppsScriptUrl(e.target.value)}
+              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-mono"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const clean = appsScriptUrl.trim();
+                setDriveAppsScriptUrl(clean);
+                onSaveSettings({ ...formData, driveAppsScriptUrl: clean });
+                onShowToast(
+                  clean
+                    ? 'URL Google Drive Terpusat berhasil disimpan!'
+                    : 'URL Google Drive Terpusat dihapus.',
+                  'success'
+                );
+              }}
+              className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl shadow-xs transition cursor-pointer flex-shrink-0"
+            >
+              Simpan URL Drive
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => setShowAppsScriptGuide(!showAppsScriptGuide)}
+            className="text-xs font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer"
+          >
+            {showAppsScriptGuide ? 'Sembunyikan Panduan & Kode Apps Script' : 'Lihat Panduan & Salin Kode Google Apps Script'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(CENTRAL_DRIVE_APPS_SCRIPT_TEMPLATE);
+              onShowToast('Kode Google Apps Script berhasil disalin!', 'success');
+            }}
+            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold transition cursor-pointer"
+          >
+            Salin Kode Apps Script
+          </button>
+        </div>
+
+        {showAppsScriptGuide && (
+          <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5 text-[11px] text-slate-700">
+            <p className="font-bold text-slate-900">Langkah Pemasangan (Cukup 1x oleh Kepala Sekolah):</p>
+            <ol className="list-decimal list-inside space-y-1">
+              <li>Buka <strong>script.google.com</strong> menggunakan akun Google Sekolah / Kepala Sekolah, lalu klik <strong>Project Baru</strong>.</li>
+              <li>Hapus isi editor, lalu tempel kode di bawah ini dan klik <strong>Simpan</strong>.</li>
+              <li>Klik <strong>Deploy → Deployment baru → Jenis: Aplikasi Web</strong>, atur <em>Yang memiliki akses</em> ke <strong>Siapa saja (Anyone)</strong>, lalu klik <strong>Deploy</strong>.</li>
+              <li>Salin <strong>URL Aplikasi Web</strong> (`https://script.google.com/macros/s/.../exec`) dan tempel pada kolom di atas.</li>
+            </ol>
+            <pre className="p-3 bg-slate-900 text-emerald-300 rounded-lg overflow-x-auto text-[10px] font-mono leading-relaxed">
+              {CENTRAL_DRIVE_APPS_SCRIPT_TEMPLATE}
+            </pre>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

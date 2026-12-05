@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AuthUser, SchoolSettings } from '../types';
+import { AuthUser, ManagedSchool, SchoolSettings } from '../types';
 import {
   authenticateWithCredentials,
   getStoredCredentials,
@@ -22,12 +22,14 @@ import {
 
 interface LoginScreenProps {
   settings: SchoolSettings;
+  managedSchools?: ManagedSchool[];
   onLoginSuccess: (user: AuthUser) => void;
   onOpenAlternativeLogin: () => void;
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   settings,
+  managedSchools,
   onLoginSuccess,
   onOpenAlternativeLogin
 }) => {
@@ -53,7 +55,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
     setIsSubmitting(true);
     setTimeout(() => {
-      const authenticated = authenticateWithCredentials(username, password, settings);
+      const authenticated = authenticateWithCredentials(username, password, settings, managedSchools);
       setIsSubmitting(false);
 
       if (authenticated) {
@@ -145,7 +147,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               Selamat Datang
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Masukkan username dan password Anda untuk mengakses dashboard supervisi.
+              Kepala Sekolah / Admin masuk dengan username &amp; password. Guru masuk menggunakan <strong>NIP</strong> sebagai username &amp; password.
             </p>
           </div>
 
@@ -177,7 +179,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     setUsername(e.target.value);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  placeholder="Masukkan username Anda"
+                  placeholder="Username (admin) atau NIP Guru"
                   className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
                 />
               </div>
@@ -202,7 +204,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     setPassword(e.target.value);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  placeholder="Masukkan password Anda"
+                  placeholder="Password atau NIP Guru"
                   className="w-full pl-10 pr-11 py-2.5 text-sm bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition"
                 />
                 <button

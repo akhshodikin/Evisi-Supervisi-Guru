@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { ModulAjarFile } from '../types';
-import { uploadPdfToDrive, deleteFileFromDrive, getAccessToken } from '../services/googleDriveService';
+import { uploadPdfToDrive, deleteFileFromDrive, getAccessToken, getDriveAppsScriptUrl } from '../services/googleDriveService';
 import { 
   FileText, 
   UploadCloud, 
@@ -16,6 +16,7 @@ import {
 interface ModulAjarUploaderProps {
   modulAjar?: ModulAjarFile;
   teacherName: string;
+  schoolName?: string;
   subject: string;
   classTarget: string;
   isDriveConnected: boolean;
@@ -28,6 +29,7 @@ interface ModulAjarUploaderProps {
 export const ModulAjarUploader: React.FC<ModulAjarUploaderProps> = ({
   modulAjar,
   teacherName,
+  schoolName,
   subject,
   classTarget,
   isDriveConnected,
@@ -73,13 +75,19 @@ export const ModulAjarUploader: React.FC<ModulAjarUploaderProps> = ({
 
       let driveResult = null;
       const token = await getAccessToken();
+      const centralDriveUrl = getDriveAppsScriptUrl();
 
-      if (token) {
-        setUploadProgress('Mengunggah ke Google Drive...');
+      if (centralDriveUrl || token) {
+        setUploadProgress(
+          centralDriveUrl
+            ? 'Mengunggah ke Google Drive Terpusat Sekolah...'
+            : 'Mengunggah ke Google Drive...'
+        );
         driveResult = await uploadPdfToDrive(
           file,
           driveTitle,
-          `Modul Ajar Kurikulum Merdeka ${subject} (${classTarget}) - Guru: ${teacherName}`
+          `Modul Ajar Kurikulum Merdeka ${subject} (${classTarget}) - Guru: ${teacherName}`,
+          { schoolName, teacherName }
         );
       }
 

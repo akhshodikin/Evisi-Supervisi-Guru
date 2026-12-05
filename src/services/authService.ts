@@ -1,4 +1,5 @@
-import { AuthUser, SchoolSettings, Teacher, UserRole } from '../types';
+import { AuthUser, ManagedSchool, SchoolSettings, Teacher, UserRole } from '../types';
+import { DEFAULT_MANAGED_SCHOOLS, loadSchoolData } from '../data/schoolsData';
 
 export const getRegisteredUsers = (settings: SchoolSettings, _teachers: Teacher[] = []): AuthUser[] => {
   const users: AuthUser[] = [
@@ -77,7 +78,8 @@ export const getStoredCredentials = (): LoginCredentials => {
 export const authenticateWithCredentials = (
   username: string,
   password: string,
-  settings: SchoolSettings
+  settings: SchoolSettings,
+  managedSchools: ManagedSchool[] = DEFAULT_MANAGED_SCHOOLS
 ): AuthUser | null => {
   const stored = getStoredCredentials();
   const cleanUser = username.trim();
@@ -92,6 +94,30 @@ export const authenticateWithCredentials = (
       loginMethod: 'credentials'
     };
   }
+
+  // Check Teacher login using NIP as both Username and Password across all managed schools
+  if (cleanUser && cleanUser === password.trim()) {
+    for (const school of managedSchools) {
+      const bundle = loadSchoolData(school.id);
+      const matchedTeacher = bundle.teachers.find(
+        (t) => t.nip && t.nip.trim() === cleanUser
+      );
+      if (matchedTeacher) {
+        return {
+          email: (matchedTeacher.email || `${matchedTeacher.nip.trim()}@guru.sd.belajar.id`).trim().toLowerCase(),
+          username: matchedTeacher.nip.trim(),
+          name: matchedTeacher.name,
+          role: 'guru',
+          nip: matchedTeacher.nip.trim(),
+          teacherId: matchedTeacher.id,
+          schoolId: school.id,
+          title: `${matchedTeacher.type} - ${matchedTeacher.classSubject} (${school.shortName})`,
+          loginMethod: 'credentials'
+        };
+      }
+    }
+  }
+
   return null;
 };
 

@@ -71,7 +71,7 @@ import {
   parseTeacherImportFile, 
   mergeTeachers 
 } from './utils/teacherDataIO';
-import { initAuth, googleSignIn, logout, getSavedDriveUser } from './services/googleDriveService';
+import { initAuth, googleSignIn, logout, getSavedDriveUser, setDriveAppsScriptUrl } from './services/googleDriveService';
 import { User } from 'firebase/auth';
 
 const STORAGE_KEY = 'SIGUR_SD_KANDANGAN_STATE_V3';
@@ -157,6 +157,9 @@ export default function App() {
   const handleLoginSuccess = (user: AuthUser) => {
     setCurrentUser(user);
     setCurrentRole(user.role);
+    if (user.schoolId && user.schoolId !== currentSchoolId) {
+      handleSwitchSchool(user.schoolId);
+    }
     try {
       localStorage.setItem(`${STORAGE_KEY}_CURRENT_USER`, JSON.stringify(user));
     } catch (e) {
@@ -881,11 +884,16 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    setDriveAppsScriptUrl(settings.driveAppsScriptUrl || '');
+  }, [settings.driveAppsScriptUrl]);
+
   if (!currentUser) {
     return (
       <>
         <LoginScreen
           settings={settings}
+          managedSchools={managedSchools}
           onLoginSuccess={handleLoginSuccess}
           onOpenAlternativeLogin={() => setIsLoginModalOpen(true)}
         />
@@ -1026,6 +1034,7 @@ export default function App() {
             <ObservationDetailView
               observation={activeObservation}
               settings={settings}
+              currentRole={currentRole}
               adminAudits={adminAudits}
               onUpdateAdminAudit={handleUpdateAdminAudit}
               isDriveConnected={isDriveConnected}

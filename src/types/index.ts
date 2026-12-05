@@ -158,6 +158,7 @@ export interface SchoolSettings {
   supervisorPhone: string;
   logoLeft: string;
   logoRight: string;
+  driveAppsScriptUrl?: string;
 }
 
 export interface AppNotification {
@@ -193,6 +194,7 @@ export interface AuthUser {
   nip?: string;
   avatarUrl?: string;
   teacherId?: string;
+  schoolId?: string;
   title?: string;
   username?: string;
   loginMethod?: 'google' | 'email' | 'credentials';

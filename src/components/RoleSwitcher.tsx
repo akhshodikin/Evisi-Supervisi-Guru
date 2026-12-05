@@ -97,6 +97,7 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
         )}
       </div>
 
+      {currentUser?.role !== 'guru' && (
       <div className="flex items-center space-x-1 sm:space-x-1.5">
         <span className="hidden md:inline text-slate-400 text-[11px] mr-1">Simulasi Peran:</span>
         <button
@@ -147,6 +148,7 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
           <span>Guru</span>
         </button>
       </div>
+      )}
     </div>
   );
 };
