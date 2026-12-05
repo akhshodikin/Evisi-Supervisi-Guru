@@ -42,14 +42,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [emailInput, setEmailInput] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'pimpinan' | 'guru'>('all');
   const [showCredentialEditor, setShowCredentialEditor] = useState(false);
 
   if (!isOpen) return null;
 
   const registeredUsers = getRegisteredUsers(settings, teachers);
-  const pimpinanUsers = registeredUsers.filter(u => u.role !== 'guru');
-  const guruUsers = registeredUsers.filter(u => u.role === 'guru');
 
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,12 +150,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  const displayedUsers =
-    activeTab === 'pimpinan'
-      ? pimpinanUsers
-      : activeTab === 'guru'
-      ? guruUsers
-      : registeredUsers;
+  const displayedUsers = registeredUsers;
 
   return (
     <div className="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in overflow-y-auto">
@@ -336,45 +328,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           <div>
             <div className="flex justify-between items-center mb-2">
               <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Pilihan 3: Pilih Cepat Akun Terdaftar ({registeredUsers.length} Akun)
+                Pilihan 3: Akun Terdaftar (Kepala Sekolah &amp; Admin)
               </span>
-            </div>
-
-            {/* Filter Tabs */}
-            <div className="flex space-x-1 bg-slate-100 p-1 rounded-xl mb-2.5 text-xs">
-              <button
-                type="button"
-                onClick={() => setActiveTab('all')}
-                className={`flex-1 py-1 px-2 rounded-lg font-semibold transition text-center ${
-                  activeTab === 'all'
-                    ? 'bg-white text-emerald-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Semua ({registeredUsers.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('pimpinan')}
-                className={`flex-1 py-1 px-2 rounded-lg font-semibold transition text-center ${
-                  activeTab === 'pimpinan'
-                    ? 'bg-white text-emerald-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Pimpinan & Admin ({pimpinanUsers.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('guru')}
-                className={`flex-1 py-1 px-2 rounded-lg font-semibold transition text-center ${
-                  activeTab === 'guru'
-                    ? 'bg-white text-emerald-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Dewan Guru ({guruUsers.length})
-              </button>
             </div>
 
             {/* Users List */}

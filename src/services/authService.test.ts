@@ -11,9 +11,9 @@ import {
 import { INITIAL_SETTINGS, INITIAL_TEACHERS } from '../data/initialData';
 
 describe('authService', () => {
-  it('should return all registered official users and teachers', () => {
+  it('should return only Kepala Sekolah and Admin in registered users', () => {
     const users = getRegisteredUsers(INITIAL_SETTINGS, INITIAL_TEACHERS);
-    expect(users.length).toBeGreaterThan(0);
+    expect(users.length).toBe(2);
 
     // Check Kepala Sekolah
     const ks = users.find(u => u.role === 'kepala_sekolah' && u.email === 'akh.shodikin@gmail.com');
@@ -26,19 +26,9 @@ describe('authService', () => {
     expect(admin).toBeDefined();
     expect(admin?.email).toBe('admin@sdnkandangan1.sch.id');
 
-    // Check Pengawas
-    const pengawas = users.find(u => u.role === 'pengawas');
-    expect(pengawas).toBeDefined();
-    expect(pengawas?.name).toBe(INITIAL_SETTINGS.supervisorName);
-
-    // Check Teachers
-    const teachersWithEmail = INITIAL_TEACHERS.filter(t => t.email);
-    for (const teacher of teachersWithEmail) {
-      const match = users.find(u => u.email === teacher.email?.toLowerCase());
-      expect(match).toBeDefined();
-      expect(match?.name).toBe(teacher.name);
-      expect(match?.role).toBe('guru');
-    }
+    // Pengawas and Guru should not be in login list
+    expect(users.find(u => u.role === 'pengawas')).toBeUndefined();
+    expect(users.find(u => u.role === 'guru')).toBeUndefined();
   });
 
   it('should find registered user by email regardless of case or spaces', () => {
@@ -52,10 +42,14 @@ describe('authService', () => {
     expect(user2).not.toBeNull();
     expect(user2?.email).toBe('akh.shodikin@gmail.com');
 
-    // Email with whitespace
-    const user3 = findRegisteredUserByEmail('  pireliya9@gmail.com  ', INITIAL_SETTINGS, INITIAL_TEACHERS);
+    // Admin email with whitespace
+    const user3 = findRegisteredUserByEmail('  admin@sdnkandangan1.sch.id  ', INITIAL_SETTINGS, INITIAL_TEACHERS);
     expect(user3).not.toBeNull();
-    expect(user3?.name).toBe('Ireliya Austina Prahesti');
+    expect(user3?.role).toBe('admin');
+
+    // Removed teacher email should return null
+    const teacherUser = findRegisteredUserByEmail('pireliya9@gmail.com', INITIAL_SETTINGS, INITIAL_TEACHERS);
+    expect(teacherUser).toBeNull();
   });
 
   it('should return null for unregistered email', () => {

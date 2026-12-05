@@ -250,7 +250,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           <div className="relative flex py-5 items-center">
             <div className="flex-grow border-t border-slate-200"></div>
             <span className="flex-shrink mx-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-              atau masuk dengan akun guru / google
+              atau masuk dengan akun kepala sekolah / google
             </span>
             <div className="flex-grow border-t border-slate-200"></div>
           </div>
