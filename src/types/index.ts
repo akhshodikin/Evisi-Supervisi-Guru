@@ -194,7 +194,8 @@ export interface AuthUser {
   avatarUrl?: string;
   teacherId?: string;
   title?: string;
-  loginMethod?: 'google' | 'email';
+  username?: string;
+  loginMethod?: 'google' | 'email' | 'credentials';
 }
 
 export interface TeacherAdminAudit {

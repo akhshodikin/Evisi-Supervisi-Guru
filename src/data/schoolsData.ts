@@ -13,7 +13,7 @@ export const STORAGE_BASE_KEY = 'SIGUR_SD_KANDANGAN_STATE_V3';
 
 /**
  * Daftar Lembaga Sekolah Binaan Kepala Sekolah
- * Default: 2 Lembaga (SDN Kandangan I dan SDN Kandangan II Tosari)
+ * Default: 2 Lembaga (SDN Kandangan I dan SDN Sedaeng I Tosari)
  */
 export const DEFAULT_MANAGED_SCHOOLS: ManagedSchool[] = [
   {
@@ -27,9 +27,9 @@ export const DEFAULT_MANAGED_SCHOOLS: ManagedSchool[] = [
   },
   {
     id: 'kandangan-2',
-    name: 'SDN KANDANGAN II TOSARI',
+    name: 'SDN SEDAENG I TOSARI',
     npsn: '205219712',
-    shortName: 'SDN Kandangan 2',
+    shortName: 'SDN Sedaeng I',
     statusLabel: 'Lembaga Binaan (Plt. KS)',
     badgeColor: 'blue',
     address: 'Jl. Raya Bromo No. 15, Desa Tosari, Kecamatan Tosari, Kabupaten Pasuruan'
@@ -37,16 +37,16 @@ export const DEFAULT_MANAGED_SCHOOLS: ManagedSchool[] = [
 ];
 
 // ==========================================
-// DATA PRESET LEMBAGA 2 (SDN KANDANGAN II)
+// DATA PRESET LEMBAGA 2 (SDN SEDAENG I TOSARI)
 // ==========================================
 
 export const SCHOOL_2_SETTINGS: SchoolSettings = {
-  schoolName: 'SDN KANDANGAN II TOSARI',
+  schoolName: 'SDN SEDAENG I TOSARI',
   npsn: '205219712',
   address: 'Jl. Raya Bromo No. 15, Desa Tosari, Kecamatan Tosari, Kabupaten Pasuruan',
   principalName: 'AKHMAD SHODIKIN, M.Pd',
   principalNip: '198503182009031009',
-  principalTitle: 'Plt. Kepala Sekolah SDN Kandangan II Tosari',
+  principalTitle: 'Plt. Kepala Sekolah SDN Sedaeng I Tosari',
   supervisorName: 'SYAMSUL HADI, S.Pd.',
   supervisorNip: '196703211992021001',
   supervisorArea: 'Kecamatan Tosari, Kab. Pasuruan',
@@ -189,7 +189,7 @@ export const SCHOOL_2_OBSERVATIONS: ObservationData[] = [
     followups: [
       {
         id: 'F-K2-1',
-        program: 'Penguatan Sudut Baca Kelas 1 SDN Kandangan II',
+        program: 'Penguatan Sudut Baca Kelas 1 SDN Sedaeng I',
         focus: 'Penyediaan 10 Buku Cerita Bergambar Berjenjang',
         target: '2026-10-30',
         status: 'Selesai',
@@ -401,10 +401,21 @@ export function loadSchoolData(schoolId: string): SchoolBundleData {
 
   // 1. Settings
   let settings: SchoolSettings;
+  let migratedSchool2Name = false;
   try {
     const savedSettings = hasStorage ? localStorage.getItem(`${prefix}_SETTINGS`) : null;
     if (savedSettings) {
       settings = JSON.parse(savedSettings);
+      if (schoolId === 'kandangan-2' && settings.schoolName?.toUpperCase().includes('KANDANGAN II')) {
+        settings = {
+          ...settings,
+          schoolName: 'SDN SEDAENG I TOSARI',
+          principalTitle: settings.principalTitle?.includes('Kandangan II')
+            ? 'Plt. Kepala Sekolah SDN Sedaeng I Tosari'
+            : settings.principalTitle
+        };
+        migratedSchool2Name = true;
+      }
     } else {
       settings = schoolId === 'kandangan-2' ? { ...SCHOOL_2_SETTINGS } : { ...INITIAL_SETTINGS };
     }
@@ -460,9 +471,14 @@ export function loadSchoolData(schoolId: string): SchoolBundleData {
     adminAudits = syncTeacherAudits(teachers, [], settings);
   }
 
-  // Persist migrated state if legacy data was refreshed
-  if (hasLegacyMock && hasStorage && (schoolId === 'kandangan-1' || schoolId === 'sch-kandangan-1')) {
-    saveSchoolData(schoolId, { settings, teachers, observations, adminAudits });
+  // Persist migrated state if legacy data or school name was refreshed
+  if ((hasLegacyMock || migratedSchool2Name) && hasStorage) {
+    if (migratedSchool2Name) {
+      localStorage.setItem(`${prefix}_SETTINGS`, JSON.stringify(settings));
+    }
+    if (hasLegacyMock && (schoolId === 'kandangan-1' || schoolId === 'sch-kandangan-1')) {
+      saveSchoolData(schoolId, { settings, teachers, observations, adminAudits });
+    }
   }
 
   return {

@@ -15,8 +15,10 @@ import {
   School,
   Sparkles,
   Mail,
-  Loader2
+  Loader2,
+  KeyRound
 } from 'lucide-react';
+import { CredentialSettingsCard } from '../CredentialSettingsCard';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -41,6 +43,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'pimpinan' | 'guru'>('all');
+  const [showCredentialEditor, setShowCredentialEditor] = useState(false);
 
   if (!isOpen) return null;
 
@@ -194,27 +197,46 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
           {/* Current Login Status Banner if logged in */}
           {currentUser && (
-            <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3 text-xs">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
-                  {currentUser.name.slice(0, 2).toUpperCase()}
+            <div className="space-y-3">
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center space-x-2.5">
+                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs uppercase flex-shrink-0">
+                    {currentUser.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-900">
+                      Masuk Sebagai: {currentUser.name}
+                    </p>
+                    <p className="text-slate-600 text-[11px]">
+                      {currentUser.username ? `@${currentUser.username} • ` : ''}{currentUser.email} • {currentUser.title || currentUser.role}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-bold text-slate-900">
-                    Masuk Sebagai: {currentUser.name}
-                  </p>
-                  <p className="text-slate-600 text-[11px]">
-                    {currentUser.email} • {currentUser.title || currentUser.role}
-                  </p>
+                <div className="flex items-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCredentialEditor(!showCredentialEditor)}
+                    className="px-2.5 py-1 bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-lg text-xs font-semibold shadow-2xs transition inline-flex items-center space-x-1 cursor-pointer"
+                  >
+                    <KeyRound className="w-3 h-3" />
+                    <span>{showCredentialEditor ? 'Tutup Ubah Sandi' : 'Ubah Username/Password'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onLogout();
+                      onClose();
+                    }}
+                    className="px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer"
+                  >
+                    Keluar
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onLogout}
-                className="px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 rounded-lg text-xs font-semibold shadow-2xs transition cursor-pointer"
-              >
-                Keluar
-              </button>
+
+              {showCredentialEditor && (
+                <CredentialSettingsCard compact />
+              )}
             </div>
           )}
 

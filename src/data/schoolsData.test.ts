@@ -22,7 +22,7 @@ describe('Multi-School Management & Isolation', () => {
     expect(school1.npsn).toBe('205219711');
 
     expect(school2.id).toBe('kandangan-2');
-    expect(school2.name).toBe('SDN KANDANGAN II TOSARI');
+    expect(school2.name).toBe('SDN SEDAENG I TOSARI');
     expect(school2.npsn).toBe('205219712');
 
     // Both schools led by Akhmad Shodikin
@@ -74,7 +74,7 @@ describe('Multi-School Management & Isolation', () => {
     const bundle2 = loadSchoolData('kandangan-2');
 
     expect(bundle1.settings.schoolName).toBe('SDN KANDANGAN I TOSARI');
-    expect(bundle2.settings.schoolName).toBe('SDN KANDANGAN II TOSARI');
+    expect(bundle2.settings.schoolName).toBe('SDN SEDAENG I TOSARI');
 
     expect(bundle1.teachers[0].name).not.toBe(bundle2.teachers[0].name);
     expect(bundle1.observations.length).toBeGreaterThan(0);
@@ -95,11 +95,11 @@ describe('Multi-School Management & Isolation', () => {
     const school2 = loadSchoolData('kandangan-2');
 
     // 1. Identity & Profile Synchronization
-    expect(school2.settings.schoolName).toBe('SDN KANDANGAN II TOSARI');
+    expect(school2.settings.schoolName).toBe('SDN SEDAENG I TOSARI');
     expect(school2.settings.npsn).toBe('205219712');
     expect(school2.settings.address).toContain('Tosari');
     expect(school2.settings.principalName).toBe('AKHMAD SHODIKIN, M.Pd');
-    expect(school2.settings.principalTitle).toBe('Plt. Kepala Sekolah SDN Kandangan II Tosari');
+    expect(school2.settings.principalTitle).toBe('Plt. Kepala Sekolah SDN Sedaeng I Tosari');
 
     // 2. Teachers Synchronization (7 teachers in School 2 vs 6 in School 1)
     expect(school2.teachers.length).toBe(7);

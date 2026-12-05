@@ -1,5 +1,13 @@
-import { describe, it, expect } from 'bun:test';
-import { getRegisteredUsers, findRegisteredUserByEmail } from './authService';
+import { describe, it, expect, beforeEach } from 'bun:test';
+import {
+  getRegisteredUsers,
+  findRegisteredUserByEmail,
+  authenticateWithCredentials,
+  updateStoredCredentials,
+  resetStoredCredentials,
+  getStoredCredentials,
+  DEFAULT_LOGIN_CREDENTIALS
+} from './authService';
 import { INITIAL_SETTINGS, INITIAL_TEACHERS } from '../data/initialData';
 
 describe('authService', () => {
@@ -53,5 +61,50 @@ describe('authService', () => {
   it('should return null for unregistered email', () => {
     const user = findRegisteredUserByEmail('unknown.user@example.com', INITIAL_SETTINGS, INITIAL_TEACHERS);
     expect(user).toBeNull();
+  });
+
+  describe('username and password credentials', () => {
+    beforeEach(() => {
+      if (typeof globalThis.localStorage === 'undefined') {
+        const store = new Map<string, string>();
+        (globalThis as any).localStorage = {
+          getItem: (k: string) => store.get(k) ?? null,
+          setItem: (k: string, v: string) => { store.set(k, v); },
+          removeItem: (k: string) => { store.delete(k); },
+          clear: () => { store.clear(); }
+        };
+      }
+      resetStoredCredentials();
+    });
+
+    it('should authenticate with default admin / admin123 credentials', () => {
+      const creds = getStoredCredentials();
+      expect(creds.username).toBe(DEFAULT_LOGIN_CREDENTIALS.username);
+      expect(creds.password).toBe(DEFAULT_LOGIN_CREDENTIALS.password);
+
+      const user = authenticateWithCredentials('admin', 'admin123', INITIAL_SETTINGS);
+      expect(user).not.toBeNull();
+      expect(user?.username).toBe('admin');
+      expect(user?.loginMethod).toBe('credentials');
+
+      const wrongPass = authenticateWithCredentials('admin', 'wrongpass', INITIAL_SETTINGS);
+      expect(wrongPass).toBeNull();
+    });
+
+    it('should allow updating username and password and authenticating with new credentials', () => {
+      const failWrongCurrent = updateStoredCredentials('salah', 'kepsek', 'baru1234');
+      expect(failWrongCurrent.success).toBe(false);
+
+      const ok = updateStoredCredentials('admin123', 'kepsek_tosari', 'rahasia2026');
+      expect(ok.success).toBe(true);
+      expect(ok.credentials?.username).toBe('kepsek_tosari');
+
+      // Old credentials should fail
+      expect(authenticateWithCredentials('admin', 'admin123', INITIAL_SETTINGS)).toBeNull();
+      // New credentials should succeed
+      const loggedIn = authenticateWithCredentials('kepsek_tosari', 'rahasia2026', INITIAL_SETTINGS);
+      expect(loggedIn).not.toBeNull();
+      expect(loggedIn?.username).toBe('kepsek_tosari');
+    });
   });
 });

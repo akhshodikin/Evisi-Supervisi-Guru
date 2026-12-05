@@ -73,3 +73,135 @@ export const findRegisteredUserByEmail = (
   const found = allUsers.find(u => u.email.toLowerCase() === cleanEmail);
   return found || null;
 };
+
+// ==========================================
+// USERNAME & PASSWORD AUTHENTICATION
+// ==========================================
+
+export interface LoginCredentials {
+  username: string;
+  password: string;
+  updatedAt?: string;
+}
+
+export const CREDENTIALS_STORAGE_KEY = 'SIGUR_AUTH_CREDENTIALS_V1';
+
+export const DEFAULT_LOGIN_CREDENTIALS: LoginCredentials = {
+  username: 'admin',
+  password: 'admin123'
+};
+
+export const getStoredCredentials = (): LoginCredentials => {
+  if (typeof localStorage === 'undefined') {
+    return { ...DEFAULT_LOGIN_CREDENTIALS };
+  }
+  try {
+    const raw = localStorage.getItem(CREDENTIALS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<LoginCredentials>;
+      if (parsed.username && parsed.password) {
+        return {
+          username: parsed.username,
+          password: parsed.password,
+          updatedAt: parsed.updatedAt
+        };
+      }
+    }
+  } catch (e) {
+    console.error('Failed to read stored credentials', e);
+  }
+  return { ...DEFAULT_LOGIN_CREDENTIALS };
+};
+
+export const authenticateWithCredentials = (
+  username: string,
+  password: string,
+  settings: SchoolSettings
+): AuthUser | null => {
+  const stored = getStoredCredentials();
+  const cleanUser = username.trim();
+  if (cleanUser === stored.username && password === stored.password) {
+    return {
+      email: 'akh.shodikin@gmail.com',
+      username: stored.username,
+      name: settings.principalName || 'AKHMAD SHODIKIN, M.Pd',
+      role: 'kepala_sekolah',
+      nip: settings.principalNip || '198503182009031009',
+      title: `Administrator / Kepala Sekolah (@${stored.username})`,
+      loginMethod: 'credentials'
+    };
+  }
+  return null;
+};
+
+export const updateStoredCredentials = (
+  currentPassword: string,
+  newUsername: string,
+  newPassword: string
+): { success: boolean; message: string; credentials?: LoginCredentials } => {
+  const stored = getStoredCredentials();
+
+  if (currentPassword !== stored.password) {
+    return {
+      success: false,
+      message: 'Password saat ini tidak sesuai.'
+    };
+  }
+
+  const trimmedUsername = newUsername.trim();
+  if (trimmedUsername.length < 3) {
+    return {
+      success: false,
+      message: 'Username baru minimal terdiri dari 3 karakter.'
+    };
+  }
+
+  if (/\s/.test(trimmedUsername)) {
+    return {
+      success: false,
+      message: 'Username tidak boleh mengandung spasi.'
+    };
+  }
+
+  if (newPassword.length < 4) {
+    return {
+      success: false,
+      message: 'Password baru minimal terdiri dari 4 karakter.'
+    };
+  }
+
+  const updated: LoginCredentials = {
+    username: trimmedUsername,
+    password: newPassword,
+    updatedAt: new Date().toISOString()
+  };
+
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(CREDENTIALS_STORAGE_KEY, JSON.stringify(updated));
+    } catch (e) {
+      console.error('Failed to save updated credentials', e);
+      return {
+        success: false,
+        message: 'Gagal menyimpan kredensial ke penyimpanan lokal.'
+      };
+    }
+  }
+
+  return {
+    success: true,
+    message: `Username (@${updated.username}) dan password berhasil diperbarui.`,
+    credentials: updated
+  };
+};
+
+export const resetStoredCredentials = (): LoginCredentials => {
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem(CREDENTIALS_STORAGE_KEY);
+    } catch (e) {
+      console.error('Failed to reset credentials', e);
+    }
+  }
+  return { ...DEFAULT_LOGIN_CREDENTIALS };
+};

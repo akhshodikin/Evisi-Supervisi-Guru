@@ -23,6 +23,7 @@ import {
   ExternalLink,
   ShieldCheck
 } from 'lucide-react';
+import { CredentialSettingsCard } from '../CredentialSettingsCard';
 
 interface SettingsViewProps {
   settings: SchoolSettings;
@@ -600,12 +601,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <div className="flex items-center justify-between py-1">
                 <span className="text-slate-500">Isolasi 2 Lembaga</span>
-                <span className="text-amber-700 font-semibold">SDN Kandangan I &amp; II Terpisah</span>
+                <span className="text-amber-700 font-semibold">SDN Kandangan I &amp; SDN Sedaeng I Terpisah</span>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Pengaturan Akun Login (Username & Password) */}
+      <CredentialSettingsCard onShowToast={onShowToast} />
     </div>
   );
 };

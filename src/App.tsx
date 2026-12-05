@@ -58,6 +58,7 @@ import { FollowUpModal } from './components/modals/FollowUpModal';
 import { OfficialModal } from './components/modals/OfficialModal';
 import { A4PrintModal } from './components/modals/A4PrintModal';
 import { LoginModal } from './components/modals/LoginModal';
+import { LoginScreen } from './components/LoginScreen';
 import { DriveConnectionModal } from './components/modals/DriveConnectionModal';
 import { RestoreModal } from './components/modals/RestoreModal';
 import { TeacherImportModal } from './components/modals/TeacherImportModal';
@@ -80,7 +81,25 @@ export default function App() {
   const [managedSchools, setManagedSchools] = useState<ManagedSchool[]>(() => {
     try {
       const saved = localStorage.getItem('SIGUR_SD_MANAGED_SCHOOLS');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed: ManagedSchool[] = JSON.parse(saved);
+        let migrated = false;
+        const updated = parsed.map((school) => {
+          if (school.id === 'kandangan-2' && school.name.toUpperCase().includes('KANDANGAN II')) {
+            migrated = true;
+            return {
+              ...school,
+              name: 'SDN SEDAENG I TOSARI',
+              shortName: 'SDN Sedaeng I'
+            };
+          }
+          return school;
+        });
+        if (migrated) {
+          localStorage.setItem('SIGUR_SD_MANAGED_SCHOOLS', JSON.stringify(updated));
+        }
+        return updated;
+      }
     } catch (e) {
       console.error('Error loading managed schools', e);
     }
@@ -114,7 +133,7 @@ export default function App() {
     return loadSchoolData(currentSchoolId).observations;
   });
 
-  // User Authentication State (Default: Email terdaftar Kepala Sekolah akh.shodikin@gmail.com)
+  // User Authentication State (Wajib Login UI/UX saat belum ada sesi aktif)
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => {
     try {
       const saved = localStorage.getItem(`${STORAGE_KEY}_CURRENT_USER`);
@@ -122,14 +141,7 @@ export default function App() {
     } catch (e) {
       console.error('Error loading current user', e);
     }
-    return {
-      email: 'akh.shodikin@gmail.com',
-      name: 'AKHMAD SHODIKIN, M.Pd',
-      role: 'kepala_sekolah' as UserRole,
-      nip: '198503182009031009',
-      title: 'Kepala Sekolah (Penilai Utama)',
-      loginMethod: 'email'
-    };
+    return null;
   });
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
@@ -865,6 +877,34 @@ export default function App() {
       showToast(`Gagal memulihkan data: ${err.message}`, 'error');
     }
   };
+
+  if (!currentUser) {
+    return (
+      <>
+        <LoginScreen
+          settings={settings}
+          onLoginSuccess={handleLoginSuccess}
+          onOpenAlternativeLogin={() => setIsLoginModalOpen(true)}
+        />
+        <LoginModal
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          currentUser={currentUser}
+          settings={settings}
+          teachers={teachers}
+          onLoginSuccess={handleLoginSuccess}
+          onLogout={handleLogout}
+        />
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 flex flex-col font-sans">
