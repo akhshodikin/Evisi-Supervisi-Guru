@@ -1,14 +1,16 @@
 import React from 'react';
 import { UserRole, AuthUser, ManagedSchool } from '../types';
-import { ShieldCheck, UserCheck, Eye, GraduationCap, Sparkles, LogIn, KeyRound, School, ChevronDown } from 'lucide-react';
+import { ShieldCheck, UserCheck, Eye, GraduationCap, Sparkles, LogIn, LogOut, School } from 'lucide-react';
 
 interface RoleSwitcherProps {
   currentRole: UserRole;
   currentUser?: AuthUser | null;
   currentSchool?: ManagedSchool | null;
+  activeSchoolName?: string;
   managedSchools?: ManagedSchool[];
   onRoleChange: (role: UserRole) => void;
   onOpenLoginModal?: () => void;
+  onLogout?: () => void;
   onOpenSchoolSwitcher?: () => void;
   onSelectSchool?: (schoolId: string) => void;
 }
@@ -17,12 +19,15 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
   currentRole, 
   currentUser,
   currentSchool,
+  activeSchoolName,
   managedSchools = [],
   onRoleChange,
   onOpenLoginModal,
+  onLogout,
   onOpenSchoolSwitcher,
   onSelectSchool
 }) => {
+  const displaySchoolName = activeSchoolName || currentSchool?.shortName || currentSchool?.name || '';
   return (
     <div className="no-print bg-slate-900 text-slate-200 px-4 py-2 text-xs flex flex-wrap justify-between items-center gap-2 border-b border-slate-700/80 z-40">
       <div className="flex items-center space-x-2 flex-wrap gap-y-1">
@@ -35,7 +40,7 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
             title="Klik untuk beralih antara 2 lembaga sekolah"
           >
             <School className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
-            <span className="font-bold text-amber-300">{currentSchool.shortName}</span>
+            <span className="font-bold text-amber-300">{displaySchoolName}</span>
             <span className="text-[9.5px] px-1.5 py-0.2 rounded font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
               {currentSchool.statusLabel.includes('Induk') ? 'Lembaga 1 (Induk)' : 'Lembaga 2 (Plt)'}
             </span>
@@ -64,6 +69,17 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
                 className="ml-1 text-[10px] text-amber-400 hover:text-amber-300 font-semibold underline cursor-pointer"
               >
                 Ganti
+              </button>
+            )}
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Keluar ke halaman Login"
+                className="ml-1.5 inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 hover:text-white border border-rose-500/40 text-[10px] font-bold transition cursor-pointer"
+              >
+                <LogOut className="w-2.5 h-2.5" />
+                <span>Keluar</span>
               </button>
             )}
           </div>

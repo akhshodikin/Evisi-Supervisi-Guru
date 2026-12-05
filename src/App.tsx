@@ -85,7 +85,10 @@ export default function App() {
         const parsed: ManagedSchool[] = JSON.parse(saved);
         let migrated = false;
         const updated = parsed.map((school) => {
-          if (school.id === 'kandangan-2' && school.name.toUpperCase().includes('KANDANGAN II')) {
+          if (
+            school.id === 'kandangan-2' &&
+            (school.name.toUpperCase().includes('KANDANGAN') || school.shortName.toUpperCase().includes('KANDANGAN'))
+          ) {
             migrated = true;
             return {
               ...school,
@@ -913,12 +916,14 @@ export default function App() {
         currentRole={currentRole}
         currentUser={currentUser}
         currentSchool={currentSchool}
+        activeSchoolName={settings.schoolName}
         managedSchools={managedSchools}
         onRoleChange={(role) => {
           setCurrentRole(role);
           showToast(`Beralih simulasi peran: ${role.replace('_', ' ').toUpperCase()}`, 'info');
         }}
         onOpenLoginModal={() => setIsLoginModalOpen(true)}
+        onLogout={handleLogout}
         onOpenSchoolSwitcher={() => setIsSchoolSwitcherModalOpen(true)}
         onSelectSchool={handleSwitchSchool}
       />
@@ -939,6 +944,7 @@ export default function App() {
           }}
           onOpenNewObs={() => setIsNewObsModalOpen(true)}
           onOpenLoginModal={() => setIsLoginModalOpen(true)}
+          onLogout={handleLogout}
           onOpenSchoolSwitcher={() => setIsSchoolSwitcherModalOpen(true)}
         />
 
@@ -957,6 +963,7 @@ export default function App() {
             onSignOutDrive={handleSignOutDrive}
             onOpenPrintPreview={() => setPrintModalState({ isOpen: true, type: 'rekap' })}
             onOpenLoginModal={() => setIsLoginModalOpen(true)}
+            onLogout={handleLogout}
             onManualCloudSync={handleManualCloudSync}
           />
 

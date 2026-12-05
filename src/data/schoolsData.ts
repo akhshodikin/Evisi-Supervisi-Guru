@@ -406,11 +406,11 @@ export function loadSchoolData(schoolId: string): SchoolBundleData {
     const savedSettings = hasStorage ? localStorage.getItem(`${prefix}_SETTINGS`) : null;
     if (savedSettings) {
       settings = JSON.parse(savedSettings);
-      if (schoolId === 'kandangan-2' && settings.schoolName?.toUpperCase().includes('KANDANGAN II')) {
+      if (schoolId === 'kandangan-2' && settings.schoolName?.toUpperCase().includes('KANDANGAN')) {
         settings = {
           ...settings,
           schoolName: 'SDN SEDAENG I TOSARI',
-          principalTitle: settings.principalTitle?.includes('Kandangan II')
+          principalTitle: settings.principalTitle?.toLowerCase().includes('kandangan')
             ? 'Plt. Kepala Sekolah SDN Sedaeng I Tosari'
             : settings.principalTitle
         };

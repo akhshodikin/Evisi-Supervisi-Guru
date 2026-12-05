@@ -14,6 +14,7 @@ import {
   Camera, 
   FileCheck2, 
   LogIn, 
+  LogOut,
   KeyRound,
   Building2,
   RefreshCw
@@ -30,6 +31,7 @@ interface SidebarProps {
   onNavigate: (view: NavView) => void;
   onOpenNewObs: () => void;
   onOpenLoginModal?: () => void;
+  onLogout?: () => void;
   onOpenSchoolSwitcher?: () => void;
 }
 
@@ -43,6 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   onOpenNewObs,
   onOpenLoginModal,
+  onLogout,
   onOpenSchoolSwitcher
 }) => {
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
@@ -198,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div>
               <p className="text-xs font-bold text-white truncate leading-tight">
-                {currentSchool.name}
+                {settings.schoolName || currentSchool.name}
               </p>
               <div className="flex items-center space-x-1.5 mt-0.5">
                 <span className="text-[10px] text-emerald-400 font-mono">NPSN: {currentSchool.npsn}</span>
@@ -280,6 +283,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <Camera className="w-2.5 h-2.5 mr-0.5" />
                   <span>Foto</span>
                 </button>
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    title="Keluar ke halaman Login"
+                    className="text-[9.5px] text-rose-400 hover:text-rose-300 transition-colors flex items-center space-x-0.5 cursor-pointer font-semibold"
+                  >
+                    <LogOut className="w-2.5 h-2.5 mr-0.5" />
+                    <span>Keluar</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
